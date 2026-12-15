@@ -310,7 +310,7 @@ constructor(
                                             .setMediaMetadata(
                                                 MediaMetadata.Builder()
                                                     .setTitle(context.getString(R.string.shuffle))
-                                                    .setArtworkUri(drawableUri(R.drawable.shuffle))
+                                                    .setArtworkUri(null)
                                                     .setIsPlayable(true)
                                                     .setIsBrowsable(false)
                                                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -328,7 +328,7 @@ constructor(
                                                     .setArtist(songItem.artists.joinToArtistString(getArtistSeparator(context)) {
                                                         ArtistNameAliases.resolve(it.id, it.name)
                                                     })
-                                                    .setArtworkUri(songItem.thumbnail.toUri())
+                                                    .setArtworkUri(null)
                                                     .setIsPlayable(true)
                                                     .setIsBrowsable(false)
                                                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -506,7 +506,7 @@ constructor(
                         .setMediaMetadata(
                             MediaMetadata.Builder()
                                 .setTitle(context.getString(R.string.shuffle))
-                                .setArtworkUri(drawableUri(R.drawable.shuffle))
+                                .setArtworkUri(null)
                                 .setIsPlayable(true)
                                 .setIsBrowsable(false)
                                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -607,7 +607,7 @@ constructor(
                                         .setArtist(songItem.artists.joinToArtistString(getArtistSeparator(context)) {
                                             ArtistNameAliases.resolve(it.id, it.name)
                                         })
-                                        .setArtworkUri(songItem.thumbnail.toUri())
+                                        .setArtworkUri(null)
                                         .setIsPlayable(true)
                                         .setIsBrowsable(false)
                                         .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -897,7 +897,7 @@ constructor(
                 .setTitle(title)
                 .setSubtitle(subtitle)
                 .setArtist(subtitle)
-                .setArtworkUri(iconUri)
+                .setArtworkUri(null)
                 .setIsPlayable(false)
                 .setIsBrowsable(true)
                 .setMediaType(mediaType)
@@ -918,7 +918,7 @@ constructor(
                      .setArtist(artists.joinToArtistString(getArtistSeparator(context)) {
                          ArtistNameAliases.resolve(it.id, it.name)
                      })
-                     .setArtworkUri(song.thumbnailUrl?.toUri())
+                     .setArtworkUri(null)
                     .setIsPlayable(isPlayable)
                     .setIsBrowsable(isBrowsable)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
