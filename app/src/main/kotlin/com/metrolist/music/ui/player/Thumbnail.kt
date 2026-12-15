@@ -218,7 +218,7 @@ fun Thumbnail(
     // Disable swipe for Listen Together guests
     val swipeThumbnailPref by rememberPreference(SwipeThumbnailKey, true)
     val swipeThumbnail = swipeThumbnailPref && !isListenTogetherGuest
-    val hidePlayerThumbnail by rememberPreference(HidePlayerThumbnailKey, false)
+    val hidePlayerThumbnail by rememberPreference(HidePlayerThumbnailKey, true)
     val cropAlbumArt by rememberPreference(CropAlbumArtKey, false)
     val playerBackground by rememberEnumPreference(
         key = PlayerBackgroundStyleKey,
