@@ -41,7 +41,9 @@ import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -258,6 +260,22 @@ import java.util.Collections
 
 private const val INSTANT_SILENCE_SKIP_STEP_MS = 15_000L
 private const val INSTANT_SILENCE_SKIP_SETTLE_MS = 350L
+
+private class ArtworkFreePlayer(player: Player) : ForwardingPlayer(player) {
+    private fun MediaItem.withoutArtwork(): MediaItem =
+        buildUpon()
+            .setMediaMetadata(mediaMetadata.buildUpon().setArtworkUri(null).build())
+            .build()
+
+    override fun getCurrentMediaItem(): MediaItem? =
+        super.getCurrentMediaItem()?.withoutArtwork()
+
+    override fun getMediaItemAt(index: Int): MediaItem =
+        super.getMediaItemAt(index).withoutArtwork()
+
+    override fun getMediaMetadata(): MediaMetadata =
+        super.getMediaMetadata().buildUpon().setArtworkUri(null).build()
+}
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -699,7 +717,7 @@ class MusicService :
         }
         mediaSession =
             MediaLibrarySession
-                .Builder(this, player, mediaLibrarySessionCallback)
+                .Builder(this, ArtworkFreePlayer(player), mediaLibrarySessionCallback)
                 .setSessionActivity(
                     PendingIntent.getActivity(
                         this,
@@ -973,7 +991,7 @@ class MusicService :
                 sleepTimer?.player = newPlayer
 
                 try {
-                    mediaSession?.let { (it as MediaSession).player = newPlayer }
+                    mediaSession?.let { (it as MediaSession).player = ArtworkFreePlayer(newPlayer) }
                 } catch (e: Exception) {
                     Timber.tag(TAG).e(e, "Failed to swap player in MediaSession")
                 }
@@ -4881,7 +4899,7 @@ class MusicService :
         sleepTimer?.player = player
 
         try {
-            mediaSession?.let { (it as MediaSession).player = player }
+            mediaSession?.let { (it as MediaSession).player = ArtworkFreePlayer(player) }
         } catch (e: Exception) {
             timber.log.Timber.e(e, "Failed to swap player in MediaSession")
         }
