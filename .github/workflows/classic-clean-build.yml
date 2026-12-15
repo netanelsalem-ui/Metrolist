@@ -1,0 +1,56 @@
+name: Build Metrolist Classic Clean 13.7
+
+on:
+  push:
+    branches:
+      - classic-clean-13.7
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Classic Clean APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-cleanup: on-success
+
+      - name: Grant execute permission for Gradle wrapper
+        run: chmod +x ./gradlew
+
+      - name: Build GMS Debug APK
+        run: ./gradlew --console=plain assembleGmsDebug --warning-mode summary
+        env:
+          METROLIST_APPLICATION_ID: com.metrolist.music.classicclean
+          METROLIST_APP_NAME: Metrolist Classic Clean
+          METROLIST_BUILD_COMMIT: ${{ github.sha }}
+          PULL_REQUEST: "false"
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: metrolist-classic-clean-13.7-debug
+          path: app/build/outputs/apk/gms/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
