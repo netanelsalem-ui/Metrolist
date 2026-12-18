@@ -2,7 +2,7 @@ name: Build Metrolist Clean 14.1 Legacy Look
 
 on:
   push:
-    branches: [clean-14.1-legacy-look]
+    branches: [clean-14.1-legacy-look, search-first-hebrew-no-updates]
     paths:
       - "shared/src/commonMain/**"
       - "androidApp/src/main/kotlin/com/metrolist/android/ui/**"
