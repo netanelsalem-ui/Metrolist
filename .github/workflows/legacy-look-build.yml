@@ -39,3 +39,5 @@ jobs:
 
 # Legacy UI rebuild trigger 2
 # Search-first Hebrew build trigger
+
+# Temporary PR validation trigger for the custom search-first APK.
