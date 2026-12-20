@@ -293,7 +293,9 @@ class Settings(
         migrateLegacySettings(settings)
         migrateAnimatedArtworkCacheSettings(settings)
         if (!settings.getBoolean("legacyLookMiniPlayerAppliedV1", false)) {
-            settings.putInt("miniPlayerType", MiniPlayerType.VINTAGE.ordinal)
+            if (!settings.hasKey("miniPlayerType")) {
+                settings.putInt("miniPlayerType", MiniPlayerType.VINTAGE.ordinal)
+            }
             settings.putBoolean("legacyLookMiniPlayerAppliedV1", true)
         }
         if (!settings.getBoolean(WrappedCardV141ResetKey, false) &&
