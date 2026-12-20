@@ -11,9 +11,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.EpisodeItem
-import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
-import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
-import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
@@ -97,14 +95,7 @@ internal object YouTubeItemParser {
                 ?: renderer["longBylineText"].textContent()
                 ?: renderer["shortBylineText"].textContent()
         val duration = parseClockDuration(renderer["lengthText"].textContent())
-        val liveStyle =
-            renderer.findFirstObject("thumbnailOverlayTimeStatusRenderer")
-                ?.get("style")
-                ?.jsonPrimitive
-                ?.contentOrNull
-        val isLive =
-            liveStyle.equals("LIVE", ignoreCase = true) ||
-                renderer["badges"].textContent()?.contains("LIVE", ignoreCase = true) == true
+
 
         return SongItem(
             id = videoId,
@@ -120,7 +111,7 @@ internal object YouTubeItemParser {
                 ),
             album = null,
             duration = duration,
-            musicVideoType = if (isLive) MUSIC_VIDEO_TYPE_LIVE else MUSIC_VIDEO_TYPE_VIDEO,
+            musicVideoType = MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO,
             playCountText =
                 renderer["viewCountText"].textContent() ?: renderer["shortViewCountText"].textContent(),
         )
