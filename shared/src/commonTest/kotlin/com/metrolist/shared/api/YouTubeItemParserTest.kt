@@ -3,6 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import kotlinx.serialization.json.Json
