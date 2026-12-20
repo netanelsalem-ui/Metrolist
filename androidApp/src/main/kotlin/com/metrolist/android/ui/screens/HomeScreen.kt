@@ -160,6 +160,12 @@ fun HomeScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
+    val miniPlayerInset = LocalMiniPlayerBottomInset.current
+    val enablePullToRefresh = !isTv
+    val topPadding = tabContentTopPadding()
+    val initialTvFocusRequester = remember { FocusRequester() }
+    RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
+
     val homeContent: @Composable () -> Unit = {
         val sharedText = homeContentText()
         val onHomeItemClick: (YTItem) -> Unit = { item ->
