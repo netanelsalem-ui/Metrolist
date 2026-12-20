@@ -3,8 +3,11 @@ package com.metrolist.shared.api
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isNonMusicalVideo
+import com.metrolist.shared.model.isVideoSong
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -671,6 +674,36 @@ class YouTubeItemParserTest {
         assertEquals("artist-id", song.artists.single().id)
         assertEquals("Album Name", song.album?.name)
         assertEquals("MPREb_album", song.album?.id)
+    }
+
+    @Test
+    fun parsesStandardYouTubeVideoRowsAsTextOnlyPlayableVideos() {
+        val item =
+            renderer(
+                """
+                {
+                  "videoRenderer": {
+                    "videoId": "abcdefghijk",
+                    "title": {"runs": [{"text": "HASC 26 Full Concert"}]},
+                    "ownerText": {"runs": [{"text": "Avraham Fried"}]},
+                    "lengthText": {"simpleText": "2:14:31"},
+                    "viewCountText": {"simpleText": "128K views"}
+                  }
+                }
+                """,
+            )
+
+        val song = assertIs<SongItem>(YouTubeItemParser.parseItem(item))
+
+        assertEquals("abcdefghijk", song.id)
+        assertEquals("HASC 26 Full Concert", song.title)
+        assertEquals("Avraham Fried", song.artists.single().name)
+        assertEquals(8071L, song.duration)
+        assertEquals("128K views", song.playCountText)
+        assertEquals(MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO, song.musicVideoType)
+        assertTrue(song.isVideoSong)
+        assertFalse(song.isNonMusicalVideo)
+        assertNull(song.thumbnail)
     }
 
     private fun renderer(json: String) = Json.parseToJsonElement(json.trimIndent()).jsonObject
