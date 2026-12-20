@@ -11,7 +11,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.EpisodeItem
-import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
@@ -86,10 +86,52 @@ internal object YouTubeItemParser {
         trim().replace(whitespaceRegex, " ").matches(podcastDateRegex) ||
             trim().matches(yearRegex)
 
+    internal fun parseStandardVideoRenderer(renderer: JsonObject): SongItem? {
+        val videoId =
+            renderer["videoId"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) ?: return null
+        val title = renderer["title"].textContent()?.trim()?.takeIf(String::isNotEmpty) ?: return null
+        val owner =
+            renderer["ownerText"].textContent()
+                ?: renderer["longBylineText"].textContent()
+                ?: renderer["shortBylineText"].textContent()
+        val duration = parseClockDuration(renderer["lengthText"].textContent())
+
+        return SongItem(
+            id = videoId,
+            title = title,
+            // Keep standard YouTube results text-only, matching the Clean build's no-artwork UI.
+            thumbnail = null,
+            artists =
+                listOfNotNull(
+                    owner
+                        ?.trim()
+                        ?.takeIf(String::isNotEmpty)
+                        ?.let { ArtistTiny(id = null, name = it) },
+                ),
+            album = null,
+            duration = duration,
+            musicVideoType = MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO,
+            playCountText =
+                renderer["viewCountText"].textContent() ?: renderer["shortViewCountText"].textContent(),
+        )
+    }
+
+    private fun parseClockDuration(value: String?): Long? {
+        val parts = value?.trim()?.split(':') ?: return null
+        if (parts.size !in 2..3) return null
+        val numbers = parts.map { it.trim().toLongOrNull() ?: return null }
+        return when (numbers.size) {
+            2 -> numbers[0] * 60L + numbers[1]
+            3 -> numbers[0] * 3600L + numbers[1] * 60L + numbers[2]
+            else -> null
+        }
+    }
+
     fun parseItem(item: JsonObject?): YTItem? {
         if (item == null) return null
         return try {
-            item["musicCategoryListItemRenderer"]?.jsonObject?.let(::parseCategoryItem)
+            item["videoRenderer"]?.jsonObject?.let(::parseStandardVideoRenderer)
+                ?: item["musicCategoryListItemRenderer"]?.jsonObject?.let(::parseCategoryItem)
                 ?: item["musicNavigationButtonRenderer"]?.jsonObject?.let(::parseCategoryItem)
                 ?: item["musicMultiRowListItemRenderer"]?.jsonObject?.let(::parseMultiRow)
                 ?: parseRenderer(unwrapRenderer(item))
