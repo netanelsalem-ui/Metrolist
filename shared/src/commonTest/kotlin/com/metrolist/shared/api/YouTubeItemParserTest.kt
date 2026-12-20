@@ -673,5 +673,33 @@ class YouTubeItemParserTest {
         assertEquals("MPREb_album", song.album?.id)
     }
 
+    @Test
+    fun parsesStandardYouTubeVideoRowsAsTextOnlyPlayableVideos() {
+        val item =
+            renderer(
+                """
+                {
+                  "videoRenderer": {
+                    "videoId": "abcdefghijk",
+                    "title": {"runs": [{"text": "HASC 26 Full Concert"}]},
+                    "ownerText": {"runs": [{"text": "Avraham Fried"}]},
+                    "lengthText": {"simpleText": "2:14:31"},
+                    "viewCountText": {"simpleText": "128K views"}
+                  }
+                }
+                """,
+            )
+
+        val song = assertIs<SongItem>(YouTubeItemParser.parseItem(item))
+
+        assertEquals("abcdefghijk", song.id)
+        assertEquals("HASC 26 Full Concert", song.title)
+        assertEquals("Avraham Fried", song.artists.single().name)
+        assertEquals(8071L, song.duration)
+        assertEquals("128K views", song.playCountText)
+        assertEquals(MUSIC_VIDEO_TYPE_VIDEO, song.musicVideoType)
+        assertNull(song.thumbnail)
+    }
+
     private fun renderer(json: String) = Json.parseToJsonElement(json.trimIndent()).jsonObject
 }
