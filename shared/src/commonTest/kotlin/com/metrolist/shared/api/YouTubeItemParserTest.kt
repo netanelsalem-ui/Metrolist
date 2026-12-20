@@ -3,7 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
-import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import kotlinx.serialization.json.Json
@@ -698,7 +698,7 @@ class YouTubeItemParserTest {
         assertEquals("Avraham Fried", song.artists.single().name)
         assertEquals(8071L, song.duration)
         assertEquals("128K views", song.playCountText)
-        assertEquals(MUSIC_VIDEO_TYPE_VIDEO, song.musicVideoType)
+        assertEquals(MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO, song.musicVideoType)
         assertNull(song.thumbnail)
     }
 
