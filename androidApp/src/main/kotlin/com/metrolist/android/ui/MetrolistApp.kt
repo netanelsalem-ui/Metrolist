@@ -594,7 +594,8 @@ fun MetrolistApp(
         val updateScope = rememberCoroutineScope()
         val appUpdateState by AppUpdateManager.state.collectAsState()
         val hasPendingUpdate =
-            when (val state = appUpdateState) {
+            BuildConfig.UPDATER_ENABLED &&
+                when (val state = appUpdateState) {
                 is AppUpdateState.Available,
                 is AppUpdateState.Downloading,
                 is AppUpdateState.Downloaded,
@@ -606,6 +607,7 @@ fun MetrolistApp(
             }
 
         LaunchedEffect(Unit) {
+            if (!BuildConfig.UPDATER_ENABLED) return@LaunchedEffect
             if (!App.claimStartupUpdateCheck()) return@LaunchedEffect
             val previousVersion = Settings.shared.lastRunAppVersion
             val wasUpdated = previousVersion.isNotBlank() && previousVersion != BuildConfig.VERSION_NAME
@@ -651,6 +653,7 @@ fun MetrolistApp(
         }
 
         LaunchedEffect(Unit) {
+            if (!BuildConfig.UPDATER_ENABLED) return@LaunchedEffect
             // Recreating the activity cancels a pending automatic install; resume it instead of waiting for the next check.
             val pending =
                 when (val state = AppUpdateManager.state.value) {
