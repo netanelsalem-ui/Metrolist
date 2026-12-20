@@ -11,9 +11,9 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.EpisodeItem
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
-import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
@@ -89,7 +89,8 @@ internal object YouTubeItemParser {
             trim().matches(yearRegex)
 
     internal fun parseStandardVideoRenderer(renderer: JsonObject): SongItem? {
-        val videoId = renderer["videoId"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) ?: return null
+        val videoId =
+            renderer["videoId"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) ?: return null
         val title = renderer["title"].textContent()?.trim()?.takeIf(String::isNotEmpty) ?: return null
         val owner =
             renderer["ownerText"].textContent()
@@ -110,11 +111,18 @@ internal object YouTubeItemParser {
             title = title,
             // Keep standard YouTube results text-only, matching the Clean build's no-artwork UI.
             thumbnail = null,
-            artists = listOfNotNull(owner?.trim()?.takeIf(String::isNotEmpty)?.let { ArtistTiny(id = null, name = it) }),
+            artists =
+                listOfNotNull(
+                    owner
+                        ?.trim()
+                        ?.takeIf(String::isNotEmpty)
+                        ?.let { ArtistTiny(id = null, name = it) },
+                ),
             album = null,
             duration = duration,
             musicVideoType = if (isLive) MUSIC_VIDEO_TYPE_LIVE else MUSIC_VIDEO_TYPE_VIDEO,
-            playCountText = renderer["viewCountText"].textContent() ?: renderer["shortViewCountText"].textContent(),
+            playCountText =
+                renderer["viewCountText"].textContent() ?: renderer["shortViewCountText"].textContent(),
         )
     }
 
