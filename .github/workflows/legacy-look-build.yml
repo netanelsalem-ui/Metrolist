@@ -5,6 +5,7 @@ on:
     branches: [clean-14.1-legacy-look, search-first-hebrew-no-updates]
     paths:
       - "shared/src/commonMain/**"
+      - "shared/src/commonTest/**"
       - "androidApp/src/main/kotlin/com/metrolist/android/ui/**"
       - "androidApp/src/main/kotlin/com/metrolist/android/playback/**"
       - "androidApp/src/main/kotlin/com/metrolist/android/ui/components/MiniPlayer.kt"
