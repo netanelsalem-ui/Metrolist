@@ -2,9 +2,11 @@ name: Build Metrolist Clean 14.1 Legacy Look
 
 on:
   push:
-    branches: [clean-14.1-legacy-look]
+    branches: [clean-14.1-legacy-look, classic-home-search-upgrade]
     paths:
       - "shared/src/commonMain/**"
+      - "shared/src/commonTest/**"
+      - "androidApp/src/main/kotlin/com/metrolist/android/ui/**"
       - "androidApp/src/main/kotlin/com/metrolist/android/playback/**"
       - "androidApp/build.gradle.kts"
       - ".github/workflows/legacy-look-build.yml"
@@ -23,7 +25,7 @@ jobs:
     with:
       variant: debug
       upload-artifact: true
-      artifact-name: metrolist-clean-14.1-legacy-look
+      artifact-name: metrolist-classic-home-search-upgrade
       require-signing: false
 
 # Legacy UI rebuild trigger
