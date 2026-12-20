@@ -300,6 +300,7 @@ internal class YouTubeSearchOperations(
             }
         }
 
+    // This fallback is independent of YouTube Music and must never interrupt its search results.
     private suspend fun searchStandardYouTubeVideos(query: String): List<SongItem> =
         try {
             val response =
