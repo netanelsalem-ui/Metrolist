@@ -96,7 +96,6 @@ internal object YouTubeItemParser {
                 ?: renderer["shortBylineText"].textContent()
         val duration = parseClockDuration(renderer["lengthText"].textContent())
 
-
         return SongItem(
             id = videoId,
             title = title,
