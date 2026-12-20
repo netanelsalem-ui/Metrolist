@@ -278,7 +278,7 @@ fun HomeScreen(
                             }
                         }
                     }
-
+                    else -> {}
                 }
             },
         )
@@ -313,8 +313,6 @@ fun HomeScreen(
         } else {
             homeContent()
         }
-
-
     }
 
     HomeItemMenu(
@@ -336,22 +334,27 @@ fun HomeScreen(
     }
 }
 
-
 private fun HomeShelf.isMixShelf(): Boolean {
-    val shelfText = listOfNotNull(title, label, headerTitle, key, browseId)
-        .joinToString(" ")
-        .lowercase()
+    val shelfText =
+        listOfNotNull(title, label, headerTitle, key, browseId)
+            .joinToString(" ")
+            .lowercase()
     if (style == HomeShelfStyle.SPEED_DIAL || "mix" in shelfText || "מיקס" in shelfText) return true
 
     return items.any { item ->
         when (item) {
-            is PlaylistItem ->
+            is PlaylistItem -> {
                 item.id.startsWith("RDAMVM") ||
                     item.id.startsWith("RDMM") ||
                     item.title.contains("mix", ignoreCase = true) ||
                     item.title.contains("מיקס")
-            is BrowseItem -> item.id.startsWith("RDAMVM") || item.id.startsWith("RDMM")
-            else -> false
+            }
+            is BrowseItem -> {
+                item.id.startsWith("RDAMVM") || item.id.startsWith("RDMM")
+            }
+            else -> {
+                false
+            }
         }
     }
 }
