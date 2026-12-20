@@ -278,6 +278,7 @@ fun HomeScreen(
                             }
                         }
                     }
+
                     else -> {}
                 }
             },
@@ -349,9 +350,11 @@ private fun HomeShelf.isMixShelf(): Boolean {
                     item.title.contains("mix", ignoreCase = true) ||
                     item.title.contains("מיקס")
             }
+
             is BrowseItem -> {
                 item.id.startsWith("RDAMVM") || item.id.startsWith("RDMM")
             }
+
             else -> {
                 false
             }
