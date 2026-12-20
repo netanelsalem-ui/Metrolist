@@ -338,8 +338,9 @@ android {
             matchingFallbacks += "release"
         }
         debug {
-            applicationIdSuffix = ".legacy"
+            applicationIdSuffix = ".searchclean"
             manifestPlaceholders["appLabel"] = "@string/app_name_debug"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
 
