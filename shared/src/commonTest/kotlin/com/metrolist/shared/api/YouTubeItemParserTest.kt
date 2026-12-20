@@ -6,6 +6,8 @@ import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isNonMusicalVideo
+import com.metrolist.shared.model.isVideoSong
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -699,6 +701,8 @@ class YouTubeItemParserTest {
         assertEquals(8071L, song.duration)
         assertEquals("128K views", song.playCountText)
         assertEquals(MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO, song.musicVideoType)
+        assertTrue(song.isVideoSong)
+        assertFalse(song.isNonMusicalVideo)
         assertNull(song.thumbnail)
     }
 
