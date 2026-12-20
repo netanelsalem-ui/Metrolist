@@ -3,14 +3,10 @@ name: Build Metrolist Clean 14.1 Legacy Look
 on:
   push:
     branches: [clean-14.1-legacy-look, classic-home-search-upgrade]
+    # Keep feature commits from starting duplicate CI runs; the final workflow change
+    # below triggers one complete build for the branch head.
     paths:
-      - "shared/src/commonMain/**"
-      - "shared/src/commonTest/**"
-      - "androidApp/src/main/kotlin/com/metrolist/android/ui/**"
-      - "androidApp/src/main/kotlin/com/metrolist/android/playback/**"
-      - "androidApp/build.gradle.kts"
       - ".github/workflows/legacy-look-build.yml"
-      - ".github/workflows/reusable-android-build.yml"
   workflow_dispatch:
 
 permissions:
