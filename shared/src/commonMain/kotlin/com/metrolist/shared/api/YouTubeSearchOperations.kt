@@ -34,6 +34,7 @@ import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
 import io.ktor.client.request.get
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -83,6 +84,7 @@ internal class YouTubeSearchOperations(
         recordSearchHistory: Boolean,
     ): SearchSummaryPage? =
         withContext(responseDecodeDispatcher) {
+            val standardVideos = async { searchStandardYouTubeVideos(query) }
             try {
                 val response =
                     innerTube
@@ -281,7 +283,7 @@ internal class YouTubeSearchOperations(
 
                 // Supplement YouTube Music shelves with ordinary YouTube video results.
                 // A failed supplemental request must not break the existing music search.
-                mergeSummary(blockSnapshot, summaries, "Videos", searchStandardYouTubeVideos(query))
+                mergeSummary(blockSnapshot, summaries, "Videos", standardVideos.await())
 
                 SearchSummaryPage(
                     summaries.map { (title, items) ->
