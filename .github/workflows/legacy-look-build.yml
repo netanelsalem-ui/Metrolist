@@ -2,7 +2,7 @@ name: Build Metrolist Clean 14.1 Legacy Look
 
 on:
   push:
-    branches: [clean-14.1-legacy-look, search-first-hebrew-no-updates, approved-classic-home-search]
+    branches: [clean-home-only-mixes-search]
     # Trigger one final build for the approved classic UI and search-only changes.
     paths:
       - ".github/workflows/legacy-look-build.yml"
@@ -27,7 +27,7 @@ jobs:
     with:
       variant: debug
       upload-artifact: true
-      artifact-name: metrolist-approved-classic-home-search
+      artifact-name: metrolist-clean-home-only-mixes-search
       require-signing: false
 
 # Legacy UI rebuild trigger
