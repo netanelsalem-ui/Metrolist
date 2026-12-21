@@ -34,8 +34,8 @@ import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
 import io.ktor.client.request.get
 import io.ktor.http.isSuccess
-import kotlinx.coroutines.async
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
