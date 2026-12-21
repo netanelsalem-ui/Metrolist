@@ -279,6 +279,10 @@ internal class YouTubeSearchOperations(
                     }
                 }
 
+                // Supplement YouTube Music shelves with ordinary YouTube video results.
+                // A failed supplemental request must not break the existing music search.
+                mergeSummary(blockSnapshot, summaries, "Videos", searchStandardYouTubeVideos(query))
+
                 SearchSummaryPage(
                     summaries.map { (title, items) ->
                         SearchSummary(title, items.toList(), isTopResult = title.isEmpty() && topItems.isNotEmpty())
@@ -294,6 +298,26 @@ internal class YouTubeSearchOperations(
                     onlineSearchError = e.toYouTubeRequestError(),
                 )
             }
+        }
+
+    // This fallback is independent of YouTube Music and must never interrupt its search results.
+    private suspend fun searchStandardYouTubeVideos(query: String): List<SongItem> =
+        try {
+            val response =
+                innerTube
+                    .search(YouTubeClient.WEB, query = query, setLogin = false)
+                    .also { check(it.status.isSuccess()) { "Standard YouTube search failed with HTTP ${it.status.value}" } }
+                    .bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
+
+            response
+                .findAllObjects("videoRenderer")
+                .mapNotNull(YouTubeItemParser::parseStandardVideoRenderer)
+                .distinctBy { it.id }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.e("YouTubeSearch", "Standard YouTube video search failed", e)
+            emptyList()
         }
 
     private fun mergeSummary(
@@ -654,6 +678,10 @@ internal class YouTubeSearchOperations(
                     }
                 }
                 collectNested(response)
+            }
+
+            if (filter == SearchFilter.VIDEO && continuation == null) {
+                items += searchStandardYouTubeVideos(query)
             }
 
             val nextContinuation =
