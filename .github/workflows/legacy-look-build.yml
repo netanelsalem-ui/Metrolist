@@ -42,3 +42,4 @@ jobs:
 # Trigger a rebuild after HomeScreen ktlint cleanup.
 
 # Build after home fallback and parallel search latency improvements.
+# Rebuild after final coroutine import-order cleanup.
