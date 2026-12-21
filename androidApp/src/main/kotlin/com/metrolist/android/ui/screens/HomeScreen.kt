@@ -157,7 +157,6 @@ fun HomeScreen(
     val initialTvFocusRequester = remember { FocusRequester() }
     RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
 
-
     val homeContent: @Composable () -> Unit = {
         val sharedText = homeContentText()
         val onHomeItemClick: (YTItem) -> Unit = { item ->
@@ -270,7 +269,7 @@ fun HomeScreen(
                         }
                     }
 
-                    else -> Unit
+                    else -> {}
                 }
             },
         )
@@ -305,8 +304,6 @@ fun HomeScreen(
         } else {
             homeContent()
         }
-
-
     }
 
     HomeItemMenu(
@@ -318,7 +315,6 @@ fun HomeScreen(
         onSongMetadataUpdated = viewModel.shared::updateSongMetadata,
         active = rootActive,
     )
-
 }
 
 private fun HomeShelf.isMixShelf(): Boolean {
@@ -331,13 +327,20 @@ private fun HomeShelf.isMixShelf(): Boolean {
 
     return items.any { item ->
         when (item) {
-            is PlaylistItem ->
+            is PlaylistItem -> {
                 item.id.startsWith("RDAMVM") ||
                     item.id.startsWith("RDMM") ||
                     item.title.contains("mix", ignoreCase = true) ||
                     item.title.contains("מיקס")
-            is BrowseItem -> item.id.startsWith("RDAMVM") || item.id.startsWith("RDMM")
-            else -> false
+            }
+
+            is BrowseItem -> {
+                item.id.startsWith("RDAMVM") || item.id.startsWith("RDMM")
+            }
+
+            else -> {
+                false
+            }
         }
     }
 }
