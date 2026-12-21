@@ -38,3 +38,5 @@ jobs:
 # Search-first Hebrew build trigger 3
 
 # Approved pre-search-issue classic home with the supplemental text-only YouTube video search.
+
+# Trigger a rebuild after HomeScreen ktlint cleanup.
