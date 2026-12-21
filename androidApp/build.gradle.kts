@@ -339,7 +339,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".cleanmixes"
-            manifestPlaceholders["appLabel"] = "@string/app_name_debug"
+            manifestPlaceholders["appLabel"] = "Metrolist Clean Home"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
