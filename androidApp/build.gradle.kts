@@ -338,7 +338,7 @@ android {
             matchingFallbacks += "release"
         }
         debug {
-            applicationIdSuffix = ".approvedclassic"
+            applicationIdSuffix = ".cleanmixes"
             manifestPlaceholders["appLabel"] = "@string/app_name_debug"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
