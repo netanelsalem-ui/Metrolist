@@ -338,8 +338,8 @@ android {
             matchingFallbacks += "release"
         }
         debug {
-            applicationIdSuffix = ".cleanmixes"
-            manifestPlaceholders["appLabel"] = "Metrolist Clean Home"
+            applicationIdSuffix = ".nomixes"
+            manifestPlaceholders["appLabel"] = "Metrolist No Mixes"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
