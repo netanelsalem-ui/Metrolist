@@ -27,7 +27,7 @@ jobs:
     with:
       variant: debug
       upload-artifact: true
-      artifact-name: metrolist-clean-home-only-mixes-search
+      artifact-name: metrolist-clean-home-no-mixes
       require-signing: false
 
 # Legacy UI rebuild trigger
@@ -39,7 +39,7 @@ jobs:
 
 # Approved pre-search-issue classic home with the supplemental text-only YouTube video search.
 
-# Trigger a rebuild after HomeScreen ktlint cleanup.
+# Final no-mixes home build: preserve the approved search and playback changes.
 
 # Build after home fallback and parallel search latency improvements.
 # Rebuild after final coroutine import-order cleanup.
