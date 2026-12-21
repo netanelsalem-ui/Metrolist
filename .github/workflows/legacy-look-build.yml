@@ -40,3 +40,5 @@ jobs:
 # Approved pre-search-issue classic home with the supplemental text-only YouTube video search.
 
 # Trigger a rebuild after HomeScreen ktlint cleanup.
+
+# Build after home fallback and parallel search latency improvements.
