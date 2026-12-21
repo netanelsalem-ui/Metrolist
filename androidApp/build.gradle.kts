@@ -319,10 +319,14 @@ android {
 
     buildTypes {
         release {
+            // Keep the stable no-mixes app separate from the temporary debug build.
+            // This ID and the release signing key remain stable for future in-place updates.
+            applicationIdSuffix = ".nomixes.release"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "@string/app_name"
+            manifestPlaceholders["appLabel"] = "Metrolist No Mixes"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
