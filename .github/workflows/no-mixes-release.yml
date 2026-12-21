@@ -1,0 +1,34 @@
+name: Build Metrolist No Mixes Release
+
+on:
+  push:
+    branches: [clean-home-only-mixes-search]
+    paths:
+      - "androidApp/build.gradle.kts"
+      - "androidApp/src/main/kotlin/com/metrolist/android/ui/**"
+      - "shared/src/commonMain/**"
+      - ".github/workflows/no-mixes-release.yml"
+      - ".github/workflows/reusable-android-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build signed no-mixes release APK
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      run-verification: true
+      variant: foss
+      upload-artifact: true
+      artifact-name: metrolist-no-mixes-release
+      require-signing: true
+    secrets:
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
