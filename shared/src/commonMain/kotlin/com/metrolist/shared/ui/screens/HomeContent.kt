@@ -224,6 +224,8 @@ fun HomeContent(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     header: (LazyListScope.(horizontalShelves: Boolean) -> Unit)? = null,
     shelfCache: HomeShelfCache? = null,
+    visibleShelf: (HomeShelf) -> Boolean = { true },
+    maxVisibleShelves: Int? = null,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
     val activeSongId =
@@ -235,8 +237,9 @@ fun HomeContent(
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
         val horizontalShelves = prefersHorizontalShelves(maxWidth, maxHeight)
-        val effectiveShelves =
-            shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
+        val builtShelves = shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
+        val filteredShelves = builtShelves.filter(visibleShelf)
+        val effectiveShelves = maxVisibleShelves?.let { filteredShelves.take(it.coerceAtLeast(0)) } ?: filteredShelves
 
         DragScrollableColumn(
             state = listState,
