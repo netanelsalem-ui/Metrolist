@@ -239,7 +239,15 @@ fun HomeContent(
         val horizontalShelves = prefersHorizontalShelves(maxWidth, maxHeight)
         val builtShelves = shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
         val filteredShelves = builtShelves.filter(visibleShelf)
-        val effectiveShelves = maxVisibleShelves?.let { filteredShelves.take(it.coerceAtLeast(0)) } ?: filteredShelves
+        // If YouTube does not return a recognizable Mix shelf, keep the home useful
+        // by showing one ordinary shelf instead of rendering an empty screen.
+        val homeShelves =
+            if (filteredShelves.isNotEmpty()) {
+                filteredShelves
+            } else {
+                builtShelves.filter { it.style != HomeShelfStyle.SPEED_DIAL }.take(1)
+            }
+        val effectiveShelves = maxVisibleShelves?.let { homeShelves.take(it.coerceAtLeast(0)) } ?: homeShelves
 
         DragScrollableColumn(
             state = listState,
