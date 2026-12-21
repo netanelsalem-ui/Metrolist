@@ -7,16 +7,8 @@
 
 package com.metrolist.android.ui.screens
 
-import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,16 +16,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -56,19 +42,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
-import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
@@ -80,34 +60,26 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.home_offline_empty
-import com.metrolist.shared.generated.resources.no_playable_items
-import com.metrolist.shared.generated.resources.pin_to_speed_dial
-import com.metrolist.shared.generated.resources.player_not_ready
-import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.refreshing
-import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.try_again
-import com.metrolist.shared.generated.resources.unpin_from_speed_dial
 import com.metrolist.shared.model.BrowseItem
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.ui.LocalIsTv
-import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
-import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
-import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
+import com.metrolist.shared.ui.screens.HomeShelfStyle
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
-import com.metrolist.shared.ui.wrapped.WrappedHomeCard
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -138,12 +110,7 @@ fun HomeScreen(
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: HomeViewModel = koinViewModel<HomeViewModel>(),
 ) {
-    val playerNotReadyText = stringResource(Res.string.player_not_ready)
-    val noPlayableItemsText = stringResource(Res.string.no_playable_items)
-    val shuffleText = stringResource(Res.string.shuffle)
-
     val rootActive = LocalRootContentActive.current
-    val context = LocalContext.current
     val uiState by viewModel.shared.uiState.collectAsStateWithLifecycle()
     val startupPresentation = LocalStartupPresentation.current
     SideEffect { startupPresentation?.homeCacheReady = !uiState.isRestoringCache }
@@ -178,31 +145,10 @@ fun HomeScreen(
     }
 
     var selectedMenuItem by remember { mutableStateOf<YTItem?>(null) }
-    var showSpeedDialSurpriseMenu by remember { mutableStateOf(false) }
     val authManager = remember { AuthManager() }
     var isRefreshing by remember { mutableStateOf(false) }
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
-    var showFloatingActions by remember { mutableStateOf(true) }
-    val fabNestedScrollConnection =
-        remember {
-            object : NestedScrollConnection {
-                override fun onPreScroll(
-                    available: Offset,
-                    source: NestedScrollSource,
-                ): Offset {
-                    if (source == NestedScrollSource.UserInput) {
-                        when {
-                            available.y < -1f -> showFloatingActions = false
-                            available.y > 1f -> showFloatingActions = true
-                        }
-                    }
-                    return Offset.Zero
-                }
-            }
-        }
-
-    val selectedChip = uiState.selectedChip
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
@@ -211,21 +157,6 @@ fun HomeScreen(
     val initialTvFocusRequester = remember { FocusRequester() }
     RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
 
-    fun shuffleHomeContent() {
-        if (playerConnection == null) {
-            Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val songs = uiState.loadedHomeSongs().filter(isHomeItemEnabled)
-        if (songs.isEmpty()) {
-            Toast.makeText(context, noPlayableItemsText, Toast.LENGTH_SHORT).show()
-            return
-        }
-        playerConnection.shuffleQueue(
-            songs,
-            queueTitle = shuffleText,
-        )
-    }
 
     val homeContent: @Composable () -> Unit = {
         val sharedText = homeContentText()
@@ -244,6 +175,8 @@ fun HomeScreen(
         }
         HomeContent(
             uiState = uiState,
+            visibleShelf = { it.isMixShelf() },
+            maxVisibleShelves = 1,
             shelfCache = viewModel.shared.shelfCache,
             onLoadMore = viewModel.shared::loadMoreSections,
             text = sharedText,
@@ -272,10 +205,8 @@ fun HomeScreen(
                 playerConnection?.playAlbum(album.id, album.title)
             },
             isItemEnabled = isHomeItemEnabled,
-            onShowSurpriseMenu = { showSpeedDialSurpriseMenu = true },
             currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } },
             isPlaying = isPlaying,
-            speedDialSurpriseAtEndOfFirstPage = true,
             listState = listState,
             contentPadding =
                 PaddingValues(
@@ -339,30 +270,14 @@ fun HomeScreen(
                         }
                     }
 
-                    else -> {
-                        item {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
-                                modifier = Modifier.padding(top = 1.dp),
-                            )
-                        }
-                        item(key = "wrapped_card") {
-                            WrappedHomeCard(
-                                onClick = onNavigateToWrapped,
-                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
-                            )
-                        }
-                    }
+                    else -> Unit
                 }
             },
         )
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().nestedScroll(fabNestedScrollConnection),
+        modifier = Modifier.fillMaxSize(),
     ) {
         if (enablePullToRefresh) {
             val pullToRefreshState = rememberPullToRefreshState()
@@ -391,46 +306,7 @@ fun HomeScreen(
             homeContent()
         }
 
-        if (!isTv) {
-            AnimatedVisibility(
-                visible = (LocalIsTv.current || showFloatingActions),
-                enter = fadeIn() + slideInVertically { it / 2 },
-                exit = fadeOut() + slideOutVertically { it / 2 },
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(
-                            bottom = floatingActionsBottomInset.value,
-                        ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    SmallFloatingActionButton(
-                        onClick = onNavigateToRecognition,
-                        shape = RoundedCornerShape(8.dp),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        Icon(
-                            imageVector = MetrolistIcons.Outlined.AudioCapture,
-                            contentDescription = stringResource(Res.string.recognize_music),
-                        )
-                    }
-                    FloatingActionButton(
-                        onClick = ::shuffleHomeContent,
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Icon(
-                            imageVector = MetrolistIcons.Rounded.Shuffle,
-                            contentDescription = stringResource(Res.string.shuffle),
-                        )
-                    }
-                }
-            }
-        }
+
     }
 
     HomeItemMenu(
@@ -443,44 +319,25 @@ fun HomeScreen(
         active = rootActive,
     )
 
-    PopupVisibility(visible = rootActive && showSpeedDialSurpriseMenu) {
-        HomeSpeedDialSurpriseMenu(
-            isPinned = uiState.speedDialSurprisePinned,
-            onDismiss = { showSpeedDialSurpriseMenu = false },
-            onSetPinned = viewModel.shared::setSpeedDialSurprisePinned,
-        )
-    }
 }
 
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
-private fun HomeSpeedDialSurpriseMenu(
-    isPinned: Boolean,
-    onDismiss: () -> Unit,
-    onSetPinned: (Boolean) -> Unit,
-) {
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(
-                text = stringResource(Res.string.shuffle),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-            ListItem(
-                leadingContent = {
-                    Icon(
-                        if (isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Filled.PushPin,
-                        contentDescription = null,
-                    )
-                },
-                modifier =
-                    Modifier.clickable {
-                        onSetPinned(!isPinned)
-                        onDismiss()
-                    },
-            ) {
-                Text(stringResource(if (isPinned) Res.string.unpin_from_speed_dial else Res.string.pin_to_speed_dial))
-            }
+private fun HomeShelf.isMixShelf(): Boolean {
+    if (style == HomeShelfStyle.SPEED_DIAL) return false
+    val shelfText =
+        listOfNotNull(title, label, headerTitle, key, browseId)
+            .joinToString(" ")
+            .lowercase()
+    if ("mix" in shelfText || "מיקס" in shelfText) return true
+
+    return items.any { item ->
+        when (item) {
+            is PlaylistItem ->
+                item.id.startsWith("RDAMVM") ||
+                    item.id.startsWith("RDMM") ||
+                    item.title.contains("mix", ignoreCase = true) ||
+                    item.title.contains("מיקס")
+            is BrowseItem -> item.id.startsWith("RDAMVM") || item.id.startsWith("RDMM")
+            else -> false
         }
     }
 }
