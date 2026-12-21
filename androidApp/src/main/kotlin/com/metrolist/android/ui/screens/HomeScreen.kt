@@ -64,7 +64,6 @@ import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.refreshing
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.model.BrowseItem
-import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
@@ -76,7 +75,6 @@ import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
-import com.metrolist.shared.ui.screens.HomeShelfStyle
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -174,8 +172,7 @@ fun HomeScreen(
         }
         HomeContent(
             uiState = uiState,
-            visibleShelf = { it.isMixShelf() },
-            maxVisibleShelves = 1,
+            maxVisibleShelves = 0,
             shelfCache = viewModel.shared.shelfCache,
             onLoadMore = viewModel.shared::loadMoreSections,
             text = sharedText,
@@ -315,32 +312,4 @@ fun HomeScreen(
         onSongMetadataUpdated = viewModel.shared::updateSongMetadata,
         active = rootActive,
     )
-}
-
-private fun HomeShelf.isMixShelf(): Boolean {
-    if (style == HomeShelfStyle.SPEED_DIAL) return false
-    val shelfText =
-        listOfNotNull(title, label, headerTitle, key, browseId)
-            .joinToString(" ")
-            .lowercase()
-    if ("mix" in shelfText || "מיקס" in shelfText) return true
-
-    return items.any { item ->
-        when (item) {
-            is PlaylistItem -> {
-                item.id.startsWith("RDAMVM") ||
-                    item.id.startsWith("RDMM") ||
-                    item.title.contains("mix", ignoreCase = true) ||
-                    item.title.contains("מיקס")
-            }
-
-            is BrowseItem -> {
-                item.id.startsWith("RDAMVM") || item.id.startsWith("RDMM")
-            }
-
-            else -> {
-                false
-            }
-        }
-    }
 }
